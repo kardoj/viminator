@@ -20,21 +20,6 @@ function s:SetActiveHighlight()
 	call matchaddpos("ActiveHighlight", [[s:highlightedLineNumber, s:highlightedStartColumn, s:highlightLength]])
 endfunction
 
-function s:Configure()
-	set number
-endfunction
-
-function s:TrackCursorPosition()
-	autocmd! CursorMoved * call s:UpdateHighlight()
-endfunction
-
-function s:Start() 
-	call s:Configure()
-	call s:SetText()
-	call s:SetInactiveHighlight()
-	call s:TrackCursorPosition()
-endfunction
-
 function s:UpdateHighlight()
 	let [line, column] = getpos(".")[1:2]
 	call clearmatches()
@@ -45,6 +30,53 @@ function s:UpdateHighlight()
 		call s:SetInactiveHighlight()
 		call s:Print("")
 	endif
+endfunction
+
+function s:Configure()
+	set number
+endfunction
+
+function s:TrackCursorPosition()
+	autocmd! CursorMoved * call s:UpdateHighlight()
+endfunction
+
+function s:DisableAllLetterKeys()
+	let letters = "a b c d e f g h i j k l m n o p q r s t u v w x y z"
+	for key in split(letters, " ")
+		execute "nnoremap <silent> " . key . " <Nop>"
+	endfor
+	for key in split(toupper(letters), " ")
+		execute "nnoremap <silent> " . key . " <Nop>"
+	endfor
+endfunction
+
+function s:EnableAllMovesAndDeletes()
+	silent! nunmap g
+	silent! nunmap G
+	silent! nunmap h
+	silent! nunmap j
+	silent! nunmap k
+	silent! nunmap l
+
+	silent! nunmap x
+	silent! nunmap d
+	silent! nunmap D
+
+	nnoremap <silent> x x
+	nnoremap <silent> dd dd 
+	nnoremap <silent> dw dw
+	nnoremap <silent> d$ d$
+	nnoremap <silent> d0 d0
+	nnoremap <silent> D D
+endfunction
+
+function s:Start() 
+	call s:Configure()
+	call s:SetText()
+	call s:SetInactiveHighlight()
+	call s:TrackCursorPosition()
+	call s:DisableAllLetterKeys()
+	call s:EnableAllMovesAndDeletes()
 endfunction
 
 command Viminator call s:Start()
