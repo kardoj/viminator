@@ -3,6 +3,8 @@ let s:highlightedStartColumn = 4
 let s:highlightLength = 5
 highlight InactiveHighlight ctermfg=black ctermbg=green guifg=black guibg=green
 highlight ActiveHighlight ctermfg=white ctermbg=red guifg=white guibg=red
+let s:keystrokeCount = 0
+let s:maxKeystrokeCount = 250
 
 function s:SetText()
 	call setline(1, ["Lorem ipsum dolor sit amet,", "consectetuer adipiscing elit.", "Aenean commodo ligula eget dolor.", "Aenean massa. Cum sociis natoque", "penatibus et magnis dis parturient", "montes, nascetur ridculus mus."])
@@ -28,7 +30,6 @@ function s:UpdateHighlight()
 		call s:Print("On target!")
 	else
 		call s:SetInactiveHighlight()
-		call s:Print("")
 	endif
 endfunction
 
@@ -40,7 +41,7 @@ function s:TrackCursorPosition()
 	autocmd! CursorMoved * call s:UpdateHighlight()
 endfunction
 
-function s:DisableAllLetterKeys()
+function s:DisableAllKeys()
 	let letters = "a b c d e f g h i j k l m n o p q r s t u v w x y z"
 	for key in split(letters, " ")
 		execute "nnoremap <silent> " . key . " <Nop>"
@@ -48,26 +49,24 @@ function s:DisableAllLetterKeys()
 	for key in split(toupper(letters), " ")
 		execute "nnoremap <silent> " . key . " <Nop>"
 	endfor
+
+	nnoremap <Up> <Nop>
+	nnoremap <Down> <Nop>
+	nnoremap <Left> <Nop>
+	nnoremap <Right> <Nop>
 endfunction
 
-function s:EnableAllMovesAndDeletes()
-	silent! nunmap g
-	silent! nunmap G
-	silent! nunmap h
-	silent! nunmap j
-	silent! nunmap k
-	silent! nunmap l
+function s:IncrementKeystrokeCount(key)
+	let s:keystrokeCount += 1
+	call s:Print("Pressed " . a:key . ", keystroke count: " . s:keystrokeCount . "/" . s:maxKeystrokeCount)
+	return a:key
+endfunction
 
-	silent! nunmap x
-	silent! nunmap d
-	silent! nunmap D
-
-	nnoremap <silent> x x
-	nnoremap <silent> dd dd 
-	nnoremap <silent> dw dw
-	nnoremap <silent> d$ d$
-	nnoremap <silent> d0 d0
-	nnoremap <silent> D D
+function s:EnableAndTrackAllowedKeys()
+	let allowedKeys = "0 1 2 3 4 5 6 7 8 9 b d D f F g G h j k l w x $"
+	for key in split(allowedKeys, " ")
+		execute "nnoremap <expr> " . key . " <SID>IncrementKeystrokeCount('" . key . "')"
+	endfor
 endfunction
 
 function s:Start() 
@@ -75,8 +74,8 @@ function s:Start()
 	call s:SetText()
 	call s:SetInactiveHighlight()
 	call s:TrackCursorPosition()
-	call s:DisableAllLetterKeys()
-	call s:EnableAllMovesAndDeletes()
+	call s:DisableAllKeys()
+	call s:EnableAndTrackAllowedKeys()
 endfunction
 
 command Viminator call s:Start()
